@@ -21,9 +21,10 @@ You can play the puzzle by hand at <https://www.michaelfogleman.com/static/rush/
 5. [Benchmark Data](#benchmark-data)
 6. [Limitations and Complexity](#limitations-and-complexity)
 7. [Evaluation Plan](#evaluation-plan)
-8. [Repository Contents](#repository-contents)
-9. [TODO](#todo)
-10. [References](#references)
+8. [Running the Experiments](#running-the-experiments)
+9. [Repository Contents](#repository-contents)
+10. [TODO](#todo)
+11. [References](#references)
 
 ---
 
@@ -235,6 +236,41 @@ Every algorithm is run on all 1,000 puzzles in `rush1000.txt`. For each puzzle w
 
 Results are summarized per algorithm: the number of puzzles solved, and how many of those solutions are optimal.
 
+## Running the Experiments
+
+**Requirements:** Python 3.10 or newer. Only the standard library is used, so there is nothing to install.
+
+Run everything from the **repo root**, because the code imports its modules as `src.state_space...` and `src.algorithms...`:
+
+```bash
+python experiments.py                            # BFS on all 1,000 puzzles
+python experiments.py --puzzles 1-10             # puzzles 1 to 10
+python experiments.py --puzzles 1,5,20-25        # single puzzles and ranges
+python experiments.py --top 20 --quiet           # summary only, show the 20 hardest boards
+```
+
+Puzzles are numbered by their line in `rush1000.txt`, starting at 1. The file is sorted from most to fewest moves, so puzzle 1 is the hardest.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--algorithms` | `bfs` | Which solvers to run. Give several (for example `--algorithms bfs astar`) to compare them. |
+| `--puzzles` | `all` | Which puzzles to run: `all`, a single number, a range such as `1-10`, or a comma-separated mix such as `1,5,20-25`. |
+| `--top` | `10` | How many of the hardest boards to show in the summary. |
+| `--database` | `rush1000.txt` | Path to a different database file in the same format. |
+| `--quiet` | off | Print only the summary, not a line per puzzle. |
+
+**Output.** Unless `--quiet` is set, each puzzle gets one line with the number of moves found, the database's optimal count, the time taken, and a status: `ok`, `DIFFERS by +N`, `INVALID`, or `NO SOLUTION`. Every solution is checked with `validate_solution` before it is counted.
+
+At the end, the summary for each algorithm shows:
+
+- how many puzzles were run, solved, optimal, different from the database's count, and failed, plus the total and average time;
+- every board whose move count differs from the database's count, with the difference and the board string;
+- every board with no valid solution, and why;
+- the hardest boards (the longest solutions found), each drawn as a grid with its vehicle and wall counts;
+- the slowest board.
+
+When more than one algorithm runs, a comparison table at the end lists each algorithm's solved count, optimal count, average moves, and total time.
+
 ## Repository Contents
 
 | File | Description |
@@ -242,6 +278,7 @@ Results are summarized per algorithm: the number of puzzles solved, and how many
 | `CSE202_ Project Proposal.pdf` | Project motivation and research questions |
 | `Rush_Hour_Formulation.pdf` | Formal problem definition, objective, and heuristic |
 | `rush1000.txt` | 1,000 benchmark puzzles from Michael Fogleman's database (see [Benchmark Data](#benchmark-data)) |
+| `experiments.py` | Runs the solvers on the database and prints a summary (see [Running the Experiments](#running-the-experiments)) |
 | `src/state_space/` | Board representation, parser, and solution validator |
 | `src/algorithms/` | Search algorithms |
 | `README.md` | This document |
@@ -279,7 +316,7 @@ Results are summarized per algorithm: the number of puzzles solved, and how many
 
 ### 6. Write-up
 - [ ] Write the final report: formulation, algorithms, correctness and optimality arguments, complexity analysis, experiments, and conclusions.
-- [ ] Add usage instructions (how to install, run the solvers, and reproduce the experiments) to this README.
+- [x] Add usage instructions (how to install, run the solvers, and reproduce the experiments) to this README.
 
 ## References
 
