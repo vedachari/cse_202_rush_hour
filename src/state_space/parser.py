@@ -13,12 +13,48 @@ database) is also accepted.
 
 import math
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 from src.state_space.graph_implementation import EMPTY, Graph
 from src.state_space.vehicle import HORIZONTAL, VERTICAL, Car, Truck, Vehicle
 
 EMPTY_CHARS = {".", "o"}
 WALL_CHAR = "x"
+
+# rush1000.txt sits at the repo root (two folders up from this file).
+DATABASE_PATH = Path(__file__).resolve().parents[2] / "rush1000.txt"
+
+
+class Puzzle(NamedTuple):
+    """One line of the database: '<moves> <board> <cluster size>'."""
+    optimal_moves: int  # length of the optimal solution
+    board: str          # the 36-character board string
+    cluster_size: int   # number of boards reachable from this one
+    graph: Graph        # the parsed board, ready to search
+
+
+def load_database(path: str | Path = DATABASE_PATH, limit: Optional[int] = None) -> list[Puzzle]:
+    """
+    Load puzzles from Fogleman's database file (rush1000.txt by default).
+    `limit` loads only the first `limit` puzzles, which is handy for quick tests.
+    """
+    puzzles = []
+    with open(path) as f:
+        for line_number, line in enumerate(f, start=1):
+            if limit is not None and len(puzzles) >= limit:
+                break
+            if not line.strip():
+                continue
+            fields = line.split()
+            if len(fields) != 3:
+                raise ValueError(f"Line {line_number}: expected 3 fields, got {len(fields)}")
+            moves, board, cluster = fields
+            try:
+                graph = parse_board(board)
+            except ValueError as e:
+                raise ValueError(f"Line {line_number}: {e}") from e
+            puzzles.append(Puzzle(int(moves), board, int(cluster), graph))
+    return puzzles
 
 
 def parse_board(text: str) -> Graph:
