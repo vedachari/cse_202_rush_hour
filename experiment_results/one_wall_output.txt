@@ -1,0 +1,486 @@
+
+=== BFS on 20 puzzle(s) ===
+  #1      2 moves (expected  2)    0.001s  considered      27  visited       4  ok
+  #2      1 moves (expected  1)    0.000s  considered       6  visited       1  ok
+  #3      2 moves (expected  2)    0.001s  considered      30  visited       5  ok
+  #4      4 moves (expected  4)    0.032s  considered    1847  visited     179  ok
+  #5      2 moves (expected  2)    0.002s  considered     118  visited       9  ok
+  #6      1 moves (expected  1)    0.000s  considered       6  visited       1  ok
+  #7      2 moves (expected  2)    0.000s  considered      21  visited       3  ok
+  #8      2 moves (expected  2)    0.001s  considered      84  visited       7  ok
+  #9      1 moves (expected  1)    0.000s  considered       7  visited       1  ok
+  #10     1 moves (expected  1)    0.000s  considered       7  visited       1  ok
+  #11     1 moves (expected  1)    0.000s  considered       7  visited       1  ok
+  #12     2 moves (expected  2)    0.001s  considered      41  visited       6  ok
+  #13     1 moves (expected  1)    0.000s  considered       3  visited       1  ok
+  #14     2 moves (expected  2)    0.000s  considered      16  visited       3  ok
+  #15     2 moves (expected  2)    0.001s  considered      77  visited       7  ok
+  #16     5 moves (expected  5)    0.026s  considered    1510  visited     147  ok
+  #17     3 moves (expected  3)    0.001s  considered      48  visited       8  ok
+  #18     9 moves (expected  9)    0.740s  considered   40622  visited    3781  ok
+  #19     5 moves (expected  5)    0.056s  considered    3299  visited     275  ok
+  #20     5 moves (expected  5)    0.027s  considered    1593  visited     193  ok
+
+=== ASTAR_BLOCKERS on 20 puzzle(s) ===
+  #1      2 moves (expected  2)    0.001s  considered      17  visited       3  ok
+  #2      1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #3      2 moves (expected  2)    0.001s  considered      14  visited       3  ok
+  #4      4 moves (expected  4)    0.007s  considered     204  visited      19  ok
+  #5      2 moves (expected  2)    0.001s  considered      30  visited       3  ok
+  #6      1 moves (expected  1)    0.000s  considered       8  visited       2  ok
+  #7      2 moves (expected  2)    0.001s  considered      19  visited       3  ok
+  #8      2 moves (expected  2)    0.001s  considered      25  visited       3  ok
+  #9      1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #10     1 moves (expected  1)    0.000s  considered      12  visited       2  ok
+  #11     1 moves (expected  1)    0.000s  considered      11  visited       2  ok
+  #12     2 moves (expected  2)    0.001s  considered      15  visited       3  ok
+  #13     1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #14     2 moves (expected  2)    0.001s  considered      17  visited       3  ok
+  #15     2 moves (expected  2)    0.001s  considered      34  visited       4  ok
+  #16     5 moves (expected  5)    0.020s  considered     742  visited      69  ok
+  #17     3 moves (expected  3)    0.001s  considered      35  visited       6  ok
+  #18     9 moves (expected  9)    0.522s  considered   24516  visited    2225  ok
+  #19     5 moves (expected  5)    0.028s  considered    1058  visited      90  ok
+  #20     5 moves (expected  5)    0.010s  considered     336  visited      40  ok
+
+=== ASTAR_STUCK on 20 puzzle(s) ===
+  #1      2 moves (expected  2)    0.001s  considered      17  visited       3  ok
+  #2      1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #3      2 moves (expected  2)    0.001s  considered      14  visited       3  ok
+  #4      4 moves (expected  4)    0.005s  considered     133  visited      12  ok
+  #5      2 moves (expected  2)    0.001s  considered      30  visited       3  ok
+  #6      1 moves (expected  1)    0.000s  considered       8  visited       2  ok
+  #7      2 moves (expected  2)    0.001s  considered      19  visited       3  ok
+  #8      2 moves (expected  2)    0.001s  considered      25  visited       3  ok
+  #9      1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #10     1 moves (expected  1)    0.000s  considered      12  visited       2  ok
+  #11     1 moves (expected  1)    0.000s  considered      11  visited       2  ok
+  #12     2 moves (expected  2)    0.001s  considered      15  visited       3  ok
+  #13     1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #14     2 moves (expected  2)    0.001s  considered      17  visited       3  ok
+  #15     2 moves (expected  2)    0.001s  considered      34  visited       4  ok
+  #16     5 moves (expected  5)    0.012s  considered     379  visited      33  ok
+  #17     3 moves (expected  3)    0.001s  considered      21  visited       4  ok
+  #18     9 moves (expected  9)    0.311s  considered   13210  visited    1206  ok
+  #19     5 moves (expected  5)    0.009s  considered     257  visited      23  ok
+  #20     5 moves (expected  5)    0.004s  considered     109  visited      13  ok
+
+=== ASTAR_CHAIN on 20 puzzle(s) ===
+  #1      2 moves (expected  2)    0.001s  considered      17  visited       3  ok
+  #2      1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #3      2 moves (expected  2)    0.001s  considered      14  visited       3  ok
+  #4      4 moves (expected  4)    0.005s  considered     133  visited      12  ok
+  #5      2 moves (expected  2)    0.001s  considered      30  visited       3  ok
+  #6      1 moves (expected  1)    0.000s  considered       8  visited       2  ok
+  #7      2 moves (expected  2)    0.001s  considered      19  visited       3  ok
+  #8      2 moves (expected  2)    0.001s  considered      25  visited       3  ok
+  #9      1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #10     1 moves (expected  1)    0.000s  considered      12  visited       2  ok
+  #11     1 moves (expected  1)    0.000s  considered      11  visited       2  ok
+  #12     2 moves (expected  2)    0.001s  considered      15  visited       3  ok
+  #13     1 moves (expected  1)    0.000s  considered      10  visited       2  ok
+  #14     2 moves (expected  2)    0.001s  considered      17  visited       3  ok
+  #15     2 moves (expected  2)    0.001s  considered      34  visited       4  ok
+  #16     5 moves (expected  5)    0.012s  considered     379  visited      33  ok
+  #17     3 moves (expected  3)    0.001s  considered      21  visited       4  ok
+  #18     9 moves (expected  9)    0.306s  considered   13210  visited    1206  ok
+  #19     5 moves (expected  5)    0.009s  considered     257  visited      23  ok
+  #20     5 moves (expected  5)    0.003s  considered      80  visited       9  ok
+
+============================================================
+SUMMARY: BFS
+============================================================
+Puzzles run:        20
+Solved (valid):     20
+Optimal:            20
+Differs from input: 0
+Failed / invalid:   0
+Total time:         0.89s (mean 0.045s per puzzle)
+Boards considered:  49369 (mean 2468.4 per puzzle)
+Boards visited:     4633 (mean 231.7 per puzzle)
+
+Hardest 10 board(s) by number of moves:
+
+  #18: 9 moves, 0.740s, 40622 considered, 3781 visited, 12 vehicles, 1 wall(s)
+    HEE..G
+    HxKD.G
+    AAKD.. <- exit
+    ..JCC.
+    FLJBBB
+    FL.II.
+
+  #19: 5 moves, 0.056s, 3299 considered, 275 visited, 12 vehicles, 1 wall(s)
+    .IIKK.
+    FFCCL.
+    AA..LD <- exit
+    EJJGHD
+    ExBGHD
+    ..B...
+
+  #20: 5 moves, 0.027s, 1593 considered, 193 visited, 12 vehicles, 1 wall(s)
+    LL.JGG
+    ..FJx.
+    AAFJ.. <- exit
+    CHKII.
+    CHK.DD
+    .BBEE.
+
+  #16: 5 moves, 0.026s, 1510 considered, 147 visited, 12 vehicles, 1 wall(s)
+    ....CC
+    JJLLLK
+    .AA.DK <- exit
+    HIFFDG
+    HI.EEG
+    xIBB.G
+
+  #4: 4 moves, 0.032s, 1847 considered, 179 visited, 12 vehicles, 1 wall(s)
+    .I.LLF
+    BICCCF
+    BAAJD. <- exit
+    .KKJDH
+    G...DH
+    G..EEx
+
+  #17: 3 moves, 0.001s, 48 considered, 8 visited, 12 vehicles, 1 wall(s)
+    x.E.HH
+    JJEBBD
+    ..AA.D <- exit
+    IGGFFF
+    I.KL.C
+    ..KL.C
+
+  #5: 2 moves, 0.002s, 118 considered, 9 visited, 12 vehicles, 1 wall(s)
+    JJ.CCL
+    H.II.L
+    HAAB.. <- exit
+    .EFBKG
+    .EF.KG
+    xE.DDD
+
+  #8: 2 moves, 0.001s, 84 considered, 7 visited, 12 vehicles, 1 wall(s)
+    GKKII.
+    GDD..J
+    .BAA.J <- exit
+    .BLHHx
+    C.LFEE
+    C..F..
+
+  #15: 2 moves, 0.001s, 77 considered, 7 visited, 12 vehicles, 1 wall(s)
+    L.GG..
+    LFH.DD
+    LFHAAI <- exit
+    CFBB.I
+    CKJJJ.
+    xKEE..
+
+  #1: 2 moves, 0.001s, 27 considered, 4 visited, 12 vehicles, 1 wall(s)
+    xC..L.
+    HCB.LK
+    HCBAAK <- exit
+    J.F..E
+    JIFGGE
+    .IDDD.
+
+Slowest board: #18 (0.740s, 9 moves)
+
+============================================================
+SUMMARY: ASTAR_BLOCKERS
+============================================================
+Puzzles run:        20
+Solved (valid):     20
+Optimal:            20
+Differs from input: 0
+Failed / invalid:   0
+Total time:         0.60s (mean 0.030s per puzzle)
+Boards considered:  27123 (mean 1356.2 per puzzle)
+Boards visited:     2486 (mean 124.3 per puzzle)
+
+Hardest 10 board(s) by number of moves:
+
+  #18: 9 moves, 0.522s, 24516 considered, 2225 visited, 12 vehicles, 1 wall(s)
+    HEE..G
+    HxKD.G
+    AAKD.. <- exit
+    ..JCC.
+    FLJBBB
+    FL.II.
+
+  #19: 5 moves, 0.028s, 1058 considered, 90 visited, 12 vehicles, 1 wall(s)
+    .IIKK.
+    FFCCL.
+    AA..LD <- exit
+    EJJGHD
+    ExBGHD
+    ..B...
+
+  #16: 5 moves, 0.020s, 742 considered, 69 visited, 12 vehicles, 1 wall(s)
+    ....CC
+    JJLLLK
+    .AA.DK <- exit
+    HIFFDG
+    HI.EEG
+    xIBB.G
+
+  #20: 5 moves, 0.010s, 336 considered, 40 visited, 12 vehicles, 1 wall(s)
+    LL.JGG
+    ..FJx.
+    AAFJ.. <- exit
+    CHKII.
+    CHK.DD
+    .BBEE.
+
+  #4: 4 moves, 0.007s, 204 considered, 19 visited, 12 vehicles, 1 wall(s)
+    .I.LLF
+    BICCCF
+    BAAJD. <- exit
+    .KKJDH
+    G...DH
+    G..EEx
+
+  #17: 3 moves, 0.001s, 35 considered, 6 visited, 12 vehicles, 1 wall(s)
+    x.E.HH
+    JJEBBD
+    ..AA.D <- exit
+    IGGFFF
+    I.KL.C
+    ..KL.C
+
+  #15: 2 moves, 0.001s, 34 considered, 4 visited, 12 vehicles, 1 wall(s)
+    L.GG..
+    LFH.DD
+    LFHAAI <- exit
+    CFBB.I
+    CKJJJ.
+    xKEE..
+
+  #5: 2 moves, 0.001s, 30 considered, 3 visited, 12 vehicles, 1 wall(s)
+    JJ.CCL
+    H.II.L
+    HAAB.. <- exit
+    .EFBKG
+    .EF.KG
+    xE.DDD
+
+  #8: 2 moves, 0.001s, 25 considered, 3 visited, 12 vehicles, 1 wall(s)
+    GKKII.
+    GDD..J
+    .BAA.J <- exit
+    .BLHHx
+    C.LFEE
+    C..F..
+
+  #7: 2 moves, 0.001s, 19 considered, 3 visited, 12 vehicles, 1 wall(s)
+    IIL.B.
+    E.L.BG
+    EFAA.G <- exit
+    KFDxJH
+    K.D.JH
+    KCC.J.
+
+Slowest board: #18 (0.522s, 9 moves)
+
+============================================================
+SUMMARY: ASTAR_STUCK
+============================================================
+Puzzles run:        20
+Solved (valid):     20
+Optimal:            20
+Differs from input: 0
+Failed / invalid:   0
+Total time:         0.35s (mean 0.018s per puzzle)
+Boards considered:  14341 (mean 717.0 per puzzle)
+Boards visited:     1328 (mean 66.4 per puzzle)
+
+Hardest 10 board(s) by number of moves:
+
+  #18: 9 moves, 0.311s, 13210 considered, 1206 visited, 12 vehicles, 1 wall(s)
+    HEE..G
+    HxKD.G
+    AAKD.. <- exit
+    ..JCC.
+    FLJBBB
+    FL.II.
+
+  #16: 5 moves, 0.012s, 379 considered, 33 visited, 12 vehicles, 1 wall(s)
+    ....CC
+    JJLLLK
+    .AA.DK <- exit
+    HIFFDG
+    HI.EEG
+    xIBB.G
+
+  #19: 5 moves, 0.009s, 257 considered, 23 visited, 12 vehicles, 1 wall(s)
+    .IIKK.
+    FFCCL.
+    AA..LD <- exit
+    EJJGHD
+    ExBGHD
+    ..B...
+
+  #20: 5 moves, 0.004s, 109 considered, 13 visited, 12 vehicles, 1 wall(s)
+    LL.JGG
+    ..FJx.
+    AAFJ.. <- exit
+    CHKII.
+    CHK.DD
+    .BBEE.
+
+  #4: 4 moves, 0.005s, 133 considered, 12 visited, 12 vehicles, 1 wall(s)
+    .I.LLF
+    BICCCF
+    BAAJD. <- exit
+    .KKJDH
+    G...DH
+    G..EEx
+
+  #17: 3 moves, 0.001s, 21 considered, 4 visited, 12 vehicles, 1 wall(s)
+    x.E.HH
+    JJEBBD
+    ..AA.D <- exit
+    IGGFFF
+    I.KL.C
+    ..KL.C
+
+  #15: 2 moves, 0.001s, 34 considered, 4 visited, 12 vehicles, 1 wall(s)
+    L.GG..
+    LFH.DD
+    LFHAAI <- exit
+    CFBB.I
+    CKJJJ.
+    xKEE..
+
+  #5: 2 moves, 0.001s, 30 considered, 3 visited, 12 vehicles, 1 wall(s)
+    JJ.CCL
+    H.II.L
+    HAAB.. <- exit
+    .EFBKG
+    .EF.KG
+    xE.DDD
+
+  #8: 2 moves, 0.001s, 25 considered, 3 visited, 12 vehicles, 1 wall(s)
+    GKKII.
+    GDD..J
+    .BAA.J <- exit
+    .BLHHx
+    C.LFEE
+    C..F..
+
+  #7: 2 moves, 0.001s, 19 considered, 3 visited, 12 vehicles, 1 wall(s)
+    IIL.B.
+    E.L.BG
+    EFAA.G <- exit
+    KFDxJH
+    K.D.JH
+    KCC.J.
+
+Slowest board: #18 (0.311s, 9 moves)
+
+============================================================
+SUMMARY: ASTAR_CHAIN
+============================================================
+Puzzles run:        20
+Solved (valid):     20
+Optimal:            20
+Differs from input: 0
+Failed / invalid:   0
+Total time:         0.35s (mean 0.017s per puzzle)
+Boards considered:  14312 (mean 715.6 per puzzle)
+Boards visited:     1324 (mean 66.2 per puzzle)
+
+Hardest 10 board(s) by number of moves:
+
+  #18: 9 moves, 0.306s, 13210 considered, 1206 visited, 12 vehicles, 1 wall(s)
+    HEE..G
+    HxKD.G
+    AAKD.. <- exit
+    ..JCC.
+    FLJBBB
+    FL.II.
+
+  #16: 5 moves, 0.012s, 379 considered, 33 visited, 12 vehicles, 1 wall(s)
+    ....CC
+    JJLLLK
+    .AA.DK <- exit
+    HIFFDG
+    HI.EEG
+    xIBB.G
+
+  #19: 5 moves, 0.009s, 257 considered, 23 visited, 12 vehicles, 1 wall(s)
+    .IIKK.
+    FFCCL.
+    AA..LD <- exit
+    EJJGHD
+    ExBGHD
+    ..B...
+
+  #20: 5 moves, 0.003s, 80 considered, 9 visited, 12 vehicles, 1 wall(s)
+    LL.JGG
+    ..FJx.
+    AAFJ.. <- exit
+    CHKII.
+    CHK.DD
+    .BBEE.
+
+  #4: 4 moves, 0.005s, 133 considered, 12 visited, 12 vehicles, 1 wall(s)
+    .I.LLF
+    BICCCF
+    BAAJD. <- exit
+    .KKJDH
+    G...DH
+    G..EEx
+
+  #17: 3 moves, 0.001s, 21 considered, 4 visited, 12 vehicles, 1 wall(s)
+    x.E.HH
+    JJEBBD
+    ..AA.D <- exit
+    IGGFFF
+    I.KL.C
+    ..KL.C
+
+  #15: 2 moves, 0.001s, 34 considered, 4 visited, 12 vehicles, 1 wall(s)
+    L.GG..
+    LFH.DD
+    LFHAAI <- exit
+    CFBB.I
+    CKJJJ.
+    xKEE..
+
+  #5: 2 moves, 0.001s, 30 considered, 3 visited, 12 vehicles, 1 wall(s)
+    JJ.CCL
+    H.II.L
+    HAAB.. <- exit
+    .EFBKG
+    .EF.KG
+    xE.DDD
+
+  #8: 2 moves, 0.001s, 25 considered, 3 visited, 12 vehicles, 1 wall(s)
+    GKKII.
+    GDD..J
+    .BAA.J <- exit
+    .BLHHx
+    C.LFEE
+    C..F..
+
+  #7: 2 moves, 0.001s, 19 considered, 3 visited, 12 vehicles, 1 wall(s)
+    IIL.B.
+    E.L.BG
+    EFAA.G <- exit
+    KFDxJH
+    K.D.JH
+    KCC.J.
+
+Slowest board: #18 (0.306s, 9 moves)
+
+============================================================
+COMPARISON
+============================================================
+algorithm         solved  optimal  mean moves   total s  mean considered  mean visited
+bfs                   20       20         2.6      0.89           2468.4         231.7
+astar_blockers        20       20         2.6      0.60           1356.2         124.3
+astar_stuck           20       20         2.6      0.35            717.0          66.4
+astar_chain           20       20         2.6      0.35            715.6          66.2
+
+============================================================
+MISMATCHES
+============================================================
+Every solution matched the database's optimal move count.

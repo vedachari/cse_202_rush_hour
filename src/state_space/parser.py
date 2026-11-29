@@ -21,8 +21,9 @@ from src.state_space.vehicle import HORIZONTAL, VERTICAL, Car, Truck, Vehicle
 EMPTY_CHARS = {".", "o"}
 WALL_CHAR = "x"
 
-# rush1000.txt sits at the repo root (two folders up from this file).
-DATABASE_PATH = Path(__file__).resolve().parents[2] / "rush1000.txt"
+# Puzzle files live in databases/ at the repo root (two folders up from this file).
+DATABASES_DIR = Path(__file__).resolve().parents[2] / "databases"
+DATABASE_PATH = DATABASES_DIR / "rush1000.txt"
 
 
 class Puzzle(NamedTuple):

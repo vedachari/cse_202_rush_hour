@@ -8,7 +8,7 @@ Run from the repo root:
     python experiments.py --puzzles 1,5,20-25          # a mix of single puzzles and ranges
     python experiments.py --algorithms bfs --top 20    # show the 20 hardest boards
     python experiments.py --algorithms all --puzzles 1-50   # BFS vs A* with each heuristic
-    python experiments.py --database other_file.txt    # a different database file
+    python experiments.py --database databases/two_walls.txt   # a different database file
 
 Puzzles are numbered by their line in the database file, starting at 1.
 """
@@ -25,6 +25,9 @@ from src.algorithms.stats import SearchStats
 from src.state_space.graph_implementation import Graph, Move
 from src.state_space.heuristic import h_blockers, h_chain, h_stuck
 from src.state_space.parser import DATABASE_PATH, Puzzle, load_database
+
+# Output files (like the mismatch report) go in experiment_results/ at the repo root.
+RESULTS_DIR = Path(__file__).resolve().parent / "experiment_results"
 from src.state_space.validator import validate_solution
 
 # Every solver takes a board and a SearchStats to fill in, and returns a list
@@ -247,6 +250,7 @@ def report_mismatches(results: list[Result], path: Path, show: int) -> None:
         print("Every solution matched the database's optimal move count.")
         return
 
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n\n".join(describe_mismatch(r) for r in mismatches) + "\n")
     print(f"{len(mismatches)} mismatch(es) saved to {path}")
     for r in mismatches[:show]:
@@ -268,12 +272,12 @@ def main() -> None:
     parser.add_argument("--top", type=int, default=10,
                         help="how many of the hardest boards to show (default: 10)")
     parser.add_argument("--database", default=str(DATABASE_PATH),
-                        help="path to the database file (default: rush1000.txt)")
+                        help="path to the database file (default: databases/rush1000.txt)")
     parser.add_argument("--quiet", action="store_true",
                         help="only print the summary, not a line per puzzle")
-    parser.add_argument("--mismatch-file", default="mismatches.txt",
+    parser.add_argument("--mismatch-file", default=str(RESULTS_DIR / "mismatches.txt"),
                         help="where to save boards that don't match the optimal "
-                             "move count (default: mismatches.txt)")
+                             "move count (default: experiment_results/mismatches.txt)")
     parser.add_argument("--show", type=int, default=2,
                         help="how many mismatched boards to print (default: 2)")
     args = parser.parse_args()

@@ -8,7 +8,7 @@
 # (The 12 includes the target car A. Each other vehicle is a car or, with
 # probability TRUCK_PROBABILITY, a truck.)
 #
-# output: one line per puzzle in the same format as rush1000.txt,
+# output: one line per puzzle in the same format as databases/rush1000.txt,
 #     <optimal moves> <board> <boards reachable>
 # where <board> is the single-line 6 x 6 grid:
 #     'A' target, 'B'.. other vehicles, 'o' empty, 'x' wall
@@ -18,8 +18,8 @@
 # solved.
 #
 # Run from the repo root:
-#     python src/puzzle_generator/puzzle_generator.py --walls two --count 20 --out two_walls.txt
-#     python experiments.py --database two_walls.txt --algorithms all
+#     python src/puzzle_generator/puzzle_generator.py --walls two --count 20 --out databases/two_walls.txt
+#     python experiments.py --database databases/two_walls.txt --algorithms all
 
 import argparse
 import random
@@ -141,6 +141,7 @@ def main() -> None:
     lines = [generate_line(WALL_COUNTS[args.walls], rng) for _ in range(args.count)]
 
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         with open(args.out, "w") as f:
             f.write("\n".join(lines) + "\n")
         print(f"Wrote {len(lines)} puzzle(s) with {args.walls} walls to {args.out}")

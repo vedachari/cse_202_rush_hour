@@ -1,6 +1,6 @@
 # cse_202_rush_hour
 
-An algorithmic study of the **Rush Hour** sliding-block puzzle for CSE 202. The project models the puzzle as a search over board configurations and uses graph search to find **optimal** (fewest-move) solutions. The solvers are tested on 1,000 puzzles from Michael Fogleman's Rush Hour database, which lists the optimal move count for each one.
+An algorithmic study of the **Rush Hour** sliding-block puzzle for CSE 202. The project models the puzzle as a search over board configurations and finds **optimal** (fewest-move) solutions with BFS and with A\* using three different heuristics. The solvers are tested on 1,000 puzzles from Michael Fogleman's Rush Hour database and on randomly generated puzzles.
 
 You can play the puzzle by hand at <https://www.michaelfogleman.com/static/rush/>.
 
@@ -17,11 +17,11 @@ You can play the puzzle by hand at <https://www.michaelfogleman.com/static/rush/
 4. [Approach](#approach)
    - [State-Space Model](#state-space-model)
    - [Search Algorithms](#search-algorithms)
-   - [Rating a Board State (Heuristic)](#rating-a-board-state-heuristic)
+   - [Heuristics](#heuristics)
 5. [Benchmark Data](#benchmark-data)
 6. [Limitations and Complexity](#limitations-and-complexity)
 7. [Evaluation Plan](#evaluation-plan)
-8. [Running the Experiments](#running-the-experiments)
+8. [Running the Code](#running-the-code)
 9. [Repository Contents](#repository-contents)
 10. [TODO](#todo)
 11. [References](#references)
@@ -41,10 +41,10 @@ The only way to clear a path is to move other vehicles out of the way. This is h
 
 ## Questions
 
-Every puzzle in the benchmark set is solvable, so the project focuses on finding the shortest solution:
+Every puzzle used is solvable, so the project focuses on finding the shortest solution efficiently:
 
-1. **Optimal solutions:** Can a graph search algorithm find an optimal solution for each of the 1,000 puzzles, matching the move count listed in the database?
-2. **Comparison:** How many moves do the solutions from the different search algorithms take, compared with the optimal count?
+1. **Optimal solutions:** Do BFS and A\* find an optimal solution for every puzzle, matching the listed move count?
+2. **Efficiency:** How many fewer boards does A\* explore than BFS, and how does that depend on the strength of the heuristic?
 
 ## Problem Formulation
 
@@ -68,7 +68,7 @@ The board also has a designated **target vehicle** $v_r$ and an **exit**.
 
 **Convention:** the target vehicle is always horizontal ($o_r = H$), and the exit is always at the **right edge** of the target's row (just past column $n-1$). This does not lose any generality. A puzzle with a vertical target and its exit in that column is the same puzzle with the whole board rotated by $90^\circ$: rotating swaps every vehicle's orientation but keeps every adjacency and blocking relationship. Any vertical-target instance can therefore be rotated into this form, solved, and its moves mapped back. In the same way, an exit on the left edge is the same puzzle with the board mirrored left-to-right.
 
-The target is always a **car** ($\ell_r = 2$) in **row 2** ($i_r = 2$), so the exit is at the right end of row 2, as in the physical game.
+The target is always a **car** ($\ell_r = 2$). In every puzzle used here it is in **row 2** ($i_r = 2$), so the exit is at the right end of row 2, as in the physical game. (The code itself accepts the target in any row and puts the exit at the right end of whichever row it is in.)
 
 All the other vehicles can be horizontal or vertical. Every vehicle, including the target, moves only along its own orientation.
 
@@ -94,8 +94,8 @@ $$
 
 **Puzzle file format:** a board is written as 6 lines of 6 characters each, listing rows 0 to 5 from top to bottom:
 
-- `A` is the target car, which must be horizontal, length 2, in row 2.
-- `B`, `C`, `D`, ... are the other vehicles. Each letter fills exactly the cells its vehicle covers, and the vehicle's length and orientation are worked out from those cells.
+- `A` is the target car, which must be horizontal and length 2.
+- `B`, `C`, `D`, ... are the other vehicles (any uppercase letter except `X`, which is reserved because `x` marks walls). Each letter fills exactly the cells its vehicle covers, and the vehicle's length and orientation are worked out from those cells.
 - `.` is an empty cell.
 - `x` is a wall.
 
@@ -132,7 +132,7 @@ where:
 - The board must remain valid after every move.
 - **The last move is the target driving to the exit.** $m_q$ moves $v_r$ right ($d = +1$) until it touches the right edge, so in $B_q$ the target sits at $j_r = n - \ell_r = 4$. That move is counted in $|M|$.
 
-A configuration is a **goal** exactly when the target touches the right edge ($j_r = n - \ell_r = 4$, so it covers cells $(2, 4)$ and $(2, 5)$). If $B_0$ is already a goal, the answer is the empty move list ($q = 0$).
+A configuration is a **goal** exactly when the target touches the right edge ($j_r = n - \ell_r = 4$, so with the target in row 2 it covers cells $(2, 4)$ and $(2, 5)$). If $B_0$ is already a goal, the answer is the empty move list ($q = 0$).
 
 The moves produce a sequence of valid configurations:
 
@@ -146,11 +146,11 @@ $$\min |M| = \min q$$
 
 Since the target's drive to the exit is a move, every unsolved puzzle needs $q \ge 1$.
 
-**Secondary objective (tie-breaker):** prefer configurations with fewer vehicles directly blocking the target. Let $R(v_r)$ be the set of cells between the target vehicle and the exit, $R(v_r) = \{(i_r, j) : j_r + \ell_r \le j \le n-1\}$. Then
+**Blockers.** Let $R(v_r)$ be the set of cells between the target vehicle and the exit, $R(v_r) = \{(i_r, j) : j_r + \ell_r \le j \le n-1\}$. The number of vehicles directly blocking the target is
 
 $$C(B) = \left|\{ v_k : P_k \cap R(v_r) \ne \emptyset \}\right|$$
 
-Solutions are compared by move count first. Fewer blockers is used only to choose between configurations that are otherwise equivalent.
+$C(B)$ is not a second objective: solutions are compared only by move count. It is used by the A\* heuristics (see [Heuristics](#heuristics)).
 
 ## Approach
 
@@ -160,44 +160,32 @@ Solutions are compared by move count first. Fewer blockers is used only to choos
 - **Start state:** $B_0$.
 - **Goal test:** the target touches the right edge ($j_r = n - \ell_r$). Once $C(B) = 0$, a single target move reaches a goal.
 - **Transitions:** every legal move $(v_k, d, s)$ from the current state. Each transition costs 1, whatever the value of $s$.
-- **Visited set:** states that have already been explored are not explored again, which prevents loops.
+- **Visited set:** both searches remember the boards they have reached, which prevents loops. BFS never adds a board twice. A\* only adds a board again if it finds a shorter path to it.
 
 ### Search Algorithms
 
 | Algorithm | Finds optimal solution? | Role in the project |
 |---|---|---|
 | Breadth-First Search (BFS) | Yes (all moves cost the same) | Baseline. Its move count should match the database's optimal count. |
-| Depth-First Search (DFS) / greedy best-first | No | Finds *a* solution, which can be much longer than optimal. |
 | A\* with heuristic $h(B)$ | Yes, if $h$ is admissible | Should find optimal solutions while exploring fewer boards than BFS. |
 
-We will also explore pruning edges of the state-space graph that don't look promising.
+A\* expands boards in order of $f(B) = g(B) + h(B)$, where $g(B)$ is the number of moves taken to reach $B$. Boards with the same $f$ are ordered by a tie-breaker that prefers boards whose blockers have more legal moves, then boards with more legal moves overall. The tie-breaker only changes the order among equal-$f$ boards, so it does not affect optimality.
 
-### Rating a Board State (Heuristic)
+### Heuristics
 
-The base heuristic counts the vehicles directly blocking the target, plus the target's own final move:
+A\* is run with three heuristics, from weakest to strongest. All three are $0$ on a goal board and never overestimate the moves left (they are **admissible**), so A\* still finds optimal solutions with each of them.
 
-$$
-h(B) =
-\begin{cases}
-0 & \text{if } B \text{ is a goal } (j_r = n - \ell_r) \\
-C(B) + 1 & \text{otherwise}
-\end{cases}
-$$
+| Name | $h(B)$ for a non-goal board | Why it never overestimates |
+|---|---|---|
+| `h_blockers` | $1 + C(B)$ | Each blocker has to move at least once, and then the target needs one more move to reach the exit. |
+| `h_stuck` | `h_blockers` $+ 1$ if some blocker can't leave the target's row in one slide | A vehicle outside the target's row has to move first. This is added once, because one vehicle may be in the way of several blockers. |
+| `h_chain` | `h_blockers` + the most vehicles in the way of any one blocker (using that blocker's easier direction) | Each of those vehicles has to move at least once. It takes the max over blockers, not the sum, because blockers can share the vehicles in their way. |
 
-A lower score is better. Before the target can drive out, each direct blocker has to be moved at least once, and those are different moves because each move involves only one vehicle. Then the target needs one more move to reach the exit. So $h(B)$ never overestimates the remaining moves, which makes it **admissible**: A\* with this heuristic still returns optimal solutions. (The formulation PDF uses $h(B) = C(B)$. That is also admissible, but the $+1$ makes it more accurate now that the final move is counted.)
-
-The formulation also describes factors that could make the heuristic more informative:
-
-- **Blocker mobility:** a blocker with no legal moves is harder to clear than one that can move in several directions.
-- **Indirect blockers:** vehicles that block the blockers, which are part of the dependency chain behind the target.
-- **Branching factor:** states with more legal next moves give the search more options.
-- **Move diversity:** prefer moving a new vehicle over moving the same vehicle again.
-
-Any extension that will be used in A\* has to stay admissible, or the guarantee of an optimal solution is lost. Inadmissible versions can still be used in greedy search.
+On every solvable board, `h_blockers` $\le$ `h_stuck` $\le$ `h_chain`. A stronger heuristic should let A\* expand fewer boards.
 
 ## Benchmark Data
 
-The benchmark boards come from Michael Fogleman's Rush Hour database (<https://www.michaelfogleman.com/rush/>). [`rush1000.txt`](rush1000.txt) holds 1,000 of its puzzles, all on a $6 \times 6$ grid and all solvable. Each line describes one puzzle:
+All puzzle files are in [`databases/`](databases/) and use the same one-line-per-puzzle format:
 
 ```
 60 IBBxooIooLDDJAALooJoKEEMFFKooMGGHHHM 2332
@@ -205,19 +193,15 @@ The benchmark boards come from Michael Fogleman's Rush Hour database (<https://w
 
 | Field | Example | Meaning |
 |---|---|---|
-| Moves | `60` | Length of the optimal solution, as listed by the database. |
-| Board | `IBBxooIoo...` | The unsolved board as one 36-character string, in row-major order (row 0 left to right, then row 1, and so on). `o` is an empty cell, `x` is a wall, `A` is the target (the red car), and `B`–`Z` are the other vehicles. |
+| Moves | `60` | Length of the optimal solution. |
+| Board | `IBBxooIoo...` | The unsolved board as one 36-character string, in row-major order. `o` is an empty cell, `x` is a wall, `A` is the target, and the other uppercase letters are the other vehicles. |
 | Cluster size | `2332` | The number of distinct boards reachable from this one. |
 
-The file is sorted from most to fewest moves. Every board parses with `parse_board`, and the target is always in row 2. Note that `O` (uppercase) is a vehicle, while `o` (lowercase) is an empty cell.
+Note that `O` (uppercase) is a vehicle, while `o` (lowercase) is an empty cell.
 
-| | Range | Breakdown |
-|---|---|---|
-| Optimal moves | 38–60 | Mean about 41 |
-| Vehicles (including the target) | 9–14 | 9: 7, 10: 82, 11: 259, 12: 399, 13: 227, 14: 26 |
-| Walls | 0–2 | 0: 225, 1: 385, 2: 390 |
+**`rush1000.txt`** holds 1,000 puzzles from Michael Fogleman's Rush Hour database (<https://www.michaelfogleman.com/rush/>). These are some of the hardest puzzles in the database (38–60 optimal moves), sorted from most to fewest moves, so puzzle 1 is the hardest. They have 9–14 vehicles and 0–2 walls.
 
-These are some of the hardest puzzles in the database, which makes them a good stress test for the solvers. The listed optimal move count gives a reference for every puzzle: BFS should match it exactly, and the other algorithms can be measured against it. Matching it also confirms that the database counts the target's final drive to the exit as a move, as our formulation does.
+**`no_walls.txt`, `one_walls.txt`, `two_walls.txt`** hold 20 random puzzles each, made with the puzzle generator. Each board has 12 vehicles (including the target; each other vehicle has a 25% chance of being a truck) and 0, 1, or 2 walls. Every board is solved with BFS when it is generated, so every one is solvable and its listed move count is optimal. Random boards are usually much easier than the database puzzles.
 
 ## Limitations and Complexity
 
@@ -228,95 +212,71 @@ These are some of the hardest puzzles in the database, which makes them a good s
 
 ## Evaluation Plan
 
-Every algorithm is run on all 1,000 puzzles in `rush1000.txt`. For each puzzle we record:
+Each algorithm (BFS, and A\* with each heuristic) is run on the puzzle files in `databases/`. For each puzzle we record:
 
-- **Solved:** whether the algorithm found a solution.
-- **Moves:** the number of moves in the solution, compared with the database's optimal count. An optimal algorithm (BFS or A\*) should match it on every puzzle.
-- **Correctness:** every solution is replayed with `validate_solution` to confirm that each move is legal and the final board is solved.
+- **Moves:** the number of moves in the solution, compared with the listed optimal count. Every algorithm should match it.
+- **Correctness:** every solution is replayed with `validate_solution` to confirm that each move is legal, the board isn't solved before the last move, and the final board is solved.
+- **Boards considered:** every board the search generates, including repeats.
+- **Boards visited:** every board the search expands.
+- **Time** taken.
 
-Results are summarized per algorithm: the number of puzzles solved, and how many of those solutions are optimal.
+The main comparison is how many fewer boards A\* considers and visits than BFS, and how that changes with the strength of the heuristic.
 
-## Running the Experiments
+## Running the Code
 
-**Requirements:** Python 3.10 or newer. Only the standard library is used, so there is nothing to install.
+**Requirements:** Python 3.10 or newer. Only the standard library is used. Run everything from the **repo root**.
 
-Run everything from the **repo root**, because the code imports its modules as `src.state_space...` and `src.algorithms...`:
+### Experiments
 
 ```bash
-python experiments.py                            # BFS on all 1,000 puzzles
-python experiments.py --puzzles 1-10             # puzzles 1 to 10
-python experiments.py --puzzles 1,5,20-25        # single puzzles and ranges
-python experiments.py --top 20 --quiet           # summary only, show the 20 hardest boards
+python experiments.py                                      # BFS on all of rush1000.txt
+python experiments.py --algorithms all --puzzles 1-50      # BFS and all three A* versions on puzzles 1-50
+python experiments.py --database databases/two_walls.txt --algorithms all
 ```
 
-Puzzles are numbered by their line in `rush1000.txt`, starting at 1. The file is sorted from most to fewest moves, so puzzle 1 is the hardest.
+To save the output, redirect it into `experiment_results/`:
+
+```bash
+python experiments.py --algorithms all > experiment_results/rush_1000_output.txt
+```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--algorithms` | `bfs` | Which solvers to run. Give several (for example `--algorithms bfs astar`) to compare them. |
-| `--puzzles` | `all` | Which puzzles to run: `all`, a single number, a range such as `1-10`, or a comma-separated mix such as `1,5,20-25`. |
-| `--top` | `10` | How many of the hardest boards to show in the summary. |
-| `--database` | `rush1000.txt` | Path to a different database file in the same format. |
+| `--algorithms` | `bfs` | `bfs`, `astar_blockers`, `astar_stuck`, `astar_chain`, or `all`. Give several to compare them. |
+| `--puzzles` | `all` | Which puzzles to run, by line number: `all`, `7`, `1-10`, or a mix such as `1,5,20-25`. |
+| `--database` | `databases/rush1000.txt` | Which puzzle file to use. |
 | `--quiet` | off | Print only the summary, not a line per puzzle. |
+| `--top` | `10` | How many of the hardest boards to show in the summary. |
+| `--show` | `2` | How many mismatched boards to print. |
+| `--mismatch-file` | `experiment_results/mismatches.txt` | Where to save every board whose solution doesn't match the optimal count. |
 
-**Output.** Unless `--quiet` is set, each puzzle gets one line with the number of moves found, the database's optimal count, the time taken, and a status: `ok`, `DIFFERS by +N`, `INVALID`, or `NO SOLUTION`. Every solution is checked with `validate_solution` before it is counted.
+The output has one line per puzzle (moves found, optimal moves, time, boards considered and visited, and `ok` or what went wrong), then a summary for each algorithm, a comparison table when more than one algorithm runs, and any mismatches.
 
-At the end, the summary for each algorithm shows:
+### Puzzle generator
 
-- how many puzzles were run, solved, optimal, different from the database's count, and failed, plus the total and average time;
-- every board whose move count differs from the database's count, with the difference and the board string;
-- every board with no valid solution, and why;
-- the hardest boards (the longest solutions found), each drawn as a grid with its vehicle and wall counts;
-- the slowest board.
+```bash
+python src/puzzle_generator/puzzle_generator.py --walls two --count 20 --out databases/two_walls.txt
+```
 
-When more than one algorithm runs, a comparison table at the end lists each algorithm's solved count, optimal count, average moves, and total time.
+| Option | Default | Meaning |
+|---|---|---|
+| `--walls` | `no` | Walls per board: `no`, `one`, or `two`. |
+| `--count` | `1` | How many puzzles to make. |
+| `--seed` | random | Random seed, for repeatable output. |
+| `--out` | print to screen | File to write. |
 
 ## Repository Contents
 
-| File | Description |
+| Path | Description |
 |---|---|
 | `CSE202_ Project Proposal.pdf` | Project motivation and research questions |
 | `Rush_Hour_Formulation.pdf` | Formal problem definition, objective, and heuristic |
-| `rush1000.txt` | 1,000 benchmark puzzles from Michael Fogleman's database (see [Benchmark Data](#benchmark-data)) |
-| `experiments.py` | Runs the solvers on the database and prints a summary (see [Running the Experiments](#running-the-experiments)) |
-| `src/state_space/` | Board representation, parser, and solution validator |
-| `src/algorithms/` | Search algorithms |
-| `README.md` | This document |
-
-## TODO
-
-### 1. Core implementation
-- [x] Choose the language and set up the project structure: Python, with `src/state_space/` and `src/algorithms/`.
-- [x] Write the vehicle, wall, and board data structures, including the input-validation checks (in bounds, no overlap, contiguity, no vehicle on a wall, valid board).
-- [x] Write a parser that reads puzzle files into the board representation.
-- [x] Design a compact, hashable state encoding to use in the visited set (`Graph.state_key`).
-- [x] Write the move generator, which returns every legal $(v_k, d, s)$ from a state and treats walls as blocked cells (`Graph.get_valid_moves`).
-- [x] Write the goal test (`Graph.is_solved`).
-- [x] Write a solution validator that replays a move list and checks every output constraint (`validate_solution`).
-- [x] Write a loader for `rush1000.txt` that returns each puzzle's board and its optimal move count (`load_database` in `parser.py`).
-
-### 2. Search algorithms
-- [x] BFS.
-- [ ] DFS or greedy best-first.
-- [ ] A\* with $h(B) = C(B) + 1$ for non-goal states and $0$ for goal states, using $C(B)$ as the tie-breaker as the secondary objective requires.
-
-### 3. Heuristic development
-- [ ] Write up the admissibility proof for $h(B) = C(B) + 1$ (the sketch is in [Rating a Board State](#rating-a-board-state-heuristic)).
-- [ ] Design improved heuristics that account for blocker mobility and indirect blockers (the blocker dependency chain), and check whether each one is admissible.
-
-### 4. Testing
-- [ ] Check BFS against `rush1000.txt`: its move count should equal the database's optimal count for every puzzle.
-- [ ] Write unit tests for input validation, move generation, and the goal test.
-- [ ] Write end-to-end tests that check solver output with the validator.
-
-### 5. Experiments and analysis
-- [ ] Run every algorithm on all 1,000 puzzles and record whether it solved each one and how many moves the solution took.
-- [ ] Compare each algorithm's move counts with the database's optimal counts.
-- [ ] Make plots and tables for the report.
-
-### 6. Write-up
-- [ ] Write the final report: formulation, algorithms, correctness and optimality arguments, complexity analysis, experiments, and conclusions.
-- [x] Add usage instructions (how to install, run the solvers, and reproduce the experiments) to this README.
+| `databases/` | Puzzle files (see [Benchmark Data](#benchmark-data)) |
+| `experiment_results/` | Saved output from `experiments.py` |
+| `experiments.py` | Runs the solvers on a puzzle file and prints a summary |
+| `src/state_space/` | Vehicles (`vehicle.py`), board representation (`graph_implementation.py`), parser, solution validator, and heuristics (`heuristic.py`) |
+| `src/algorithms/` | BFS, A\*, and the board counters (`stats.py`) |
+| `src/puzzle_generator/` | Random puzzle generator |
 
 ## References
 
@@ -324,5 +284,4 @@ When more than one algorithm runs, a comparison table at the end lists each algo
 - Problem formulation: [Rush_Hour_Formulation.pdf](Rush_Hour_Formulation.pdf)
 - Michael Fogleman, Rush Hour database: <https://www.michaelfogleman.com/rush/>
 - Play Rush Hour online: <https://www.michaelfogleman.com/static/rush/>
-- FlowingData, *Rush Hour puzzle solver and generator*: <https://flowingdata.com/2018/07/13/rush-hour-puzzle-solver-and-generator/>
 - G. W. Flake and E. B. Baum, "Rush Hour is PSPACE-complete, or 'Why you should generously tip parking lot attendants'," *Theoretical Computer Science*, 270(1–2), 2002.
