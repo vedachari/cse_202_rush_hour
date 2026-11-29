@@ -1,4 +1,4 @@
-# generates random puzzles
+# generates random solvable puzzles
 #
 # walls:
 #   no:  12 vehicles
@@ -14,9 +14,8 @@
 #     'A' target, 'B'.. other vehicles, 'o' empty, 'x' wall
 # so experiments.py can load the file with --database.
 #
-# Every board is solved with BFS to get its optimal moves. Boards with no
-# solution are kept, with "inf" as their optimal moves, so their reachable
-# board count can be compared with the solvable ones.
+# Every board is checked with BFS, so it is always solvable and not already
+# solved.
 #
 # Run from the repo root:
 #     python src/puzzle_generator/puzzle_generator.py --walls two --count 20 --out two_walls.txt
@@ -115,21 +114,20 @@ def count_reachable(B: Graph) -> int:
 
 
 def generate_line(num_walls: int, rng: random.Random) -> str:
-    """
-    Generate one random board and return its database line. The optimal
-    moves are "inf" if the board has no solution.
-    """
-    board = None
-    while board is None:  # retry until every vehicle fits
+    """Keep generating boards until one is solvable; return its database line."""
+    while True:
         board = random_board(num_walls, rng)
-    graph = parse_board(board)
-    solution = bfs(graph)
-    moves = "inf" if solution is None else len(solution)
-    return f"{moves} {board} {count_reachable(graph)}"
+        if board is None:
+            continue
+        graph = parse_board(board)
+        solution = bfs(graph)
+        if solution is None:
+            continue
+        return f"{len(solution)} {board} {count_reachable(graph)}"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate random Rush Hour puzzles.")
+    parser = argparse.ArgumentParser(description="Generate random solvable Rush Hour puzzles.")
     parser.add_argument("--walls", choices=list(WALL_COUNTS), default="no",
                         help="how many walls each board gets (default: no)")
     parser.add_argument("--count", type=int, default=1, help="how many puzzles (default: 1)")

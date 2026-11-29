@@ -27,7 +27,7 @@ DATABASE_PATH = Path(__file__).resolve().parents[2] / "rush1000.txt"
 
 class Puzzle(NamedTuple):
     """One line of the database: '<moves> <board> <cluster size>'."""
-    optimal_moves: int | float  # length of the optimal solution, or math.inf if unsolvable
+    optimal_moves: int  # length of the optimal solution
     board: str          # the 36-character board string
     cluster_size: int   # number of boards reachable from this one
     graph: Graph        # the parsed board, ready to search
@@ -53,9 +53,7 @@ def load_database(path: str | Path = DATABASE_PATH, limit: Optional[int] = None)
                 graph = parse_board(board)
             except ValueError as e:
                 raise ValueError(f"Line {line_number}: {e}") from e
-            # "inf" marks a board with no solution (puzzle_generator.py writes these).
-            optimal = math.inf if moves == "inf" else int(moves)
-            puzzles.append(Puzzle(optimal, board, int(cluster), graph))
+            puzzles.append(Puzzle(int(moves), board, int(cluster), graph))
     return puzzles
 
 

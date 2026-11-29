@@ -14,7 +14,6 @@ Puzzles are numbered by their line in the database file, starting at 1.
 """
 
 import argparse
-import math
 import time
 from functools import partial
 from pathlib import Path
@@ -55,16 +54,6 @@ class Result(NamedTuple):
     @property
     def optimal(self) -> bool:
         return self.valid and self.moves == self.puzzle.optimal_moves
-
-    @property
-    def confirmed_unsolvable(self) -> bool:
-        """The board has no solution (optimal_moves is inf) and the solver found none."""
-        return self.moves is None and self.puzzle.optimal_moves == math.inf
-
-    @property
-    def correct(self) -> bool:
-        """The solver gave the right answer: an optimal solution, or none for an unsolvable board."""
-        return self.optimal or self.confirmed_unsolvable
 
 
 # ---------------------------------------------------------------------- #
@@ -133,16 +122,14 @@ def run_all(algorithms: list[str], selected: list[tuple[int, Puzzle]],
 
 def _one_line(r: Result) -> str:
     """A short progress line for one result."""
-    if r.confirmed_unsolvable:
-        status = "ok (unsolvable)"
-    elif r.moves is None:
+    if r.moves is None:
         status = "NO SOLUTION"
     elif not r.valid:
         status = "INVALID"
     elif r.optimal:
         status = "ok"
     else:
-        status = f"DIFFERS by {r.moves - r.puzzle.optimal_moves:+}"
+        status = f"DIFFERS by {r.moves - r.puzzle.optimal_moves:+d}"
     moves = "-" if r.moves is None else r.moves
     return (f"  #{r.number:<4} {moves:>3} moves (expected {r.puzzle.optimal_moves:>2})"
             f"  {r.seconds:7.3f}s  considered {r.considered:>7}  visited {r.visited:>7}"
@@ -159,8 +146,7 @@ def print_summary(results: list[Result], top: int) -> None:
         solved = [r for r in rs if r.valid]
         optimal = [r for r in solved if r.optimal]
         differs = [r for r in solved if not r.optimal]
-        unsolvable = [r for r in rs if r.confirmed_unsolvable]
-        failed = [r for r in rs if not r.valid and not r.confirmed_unsolvable]
+        failed = [r for r in rs if not r.valid]
         total_time = sum(r.seconds for r in rs)
 
         print(f"\n{'=' * 60}\nSUMMARY: {algorithm.upper()}\n{'=' * 60}")
@@ -168,7 +154,6 @@ def print_summary(results: list[Result], top: int) -> None:
         print(f"Solved (valid):     {len(solved)}")
         print(f"Optimal:            {len(optimal)}")
         print(f"Differs from input: {len(differs)}")
-        print(f"Unsolvable (no solution, as expected): {len(unsolvable)}")
         print(f"Failed / invalid:   {len(failed)}")
         print(f"Total time:         {total_time:.2f}s "
               f"(mean {total_time / len(rs):.3f}s per puzzle)")
@@ -184,7 +169,7 @@ def print_summary(results: list[Result], top: int) -> None:
             print("\nBoards that differ from the database's move count:")
             for r in sorted(differs, key=lambda r: r.number):
                 print(f"  #{r.number:<4} found {r.moves}, expected {r.puzzle.optimal_moves} "
-                      f"({r.moves - r.puzzle.optimal_moves:+})  {r.puzzle.board}")
+                      f"({r.moves - r.puzzle.optimal_moves:+d})  {r.puzzle.board}")
 
         # Boards with no solution or a solution that failed validation.
         if failed:
@@ -212,14 +197,14 @@ def print_summary(results: list[Result], top: int) -> None:
     algorithms = list(dict.fromkeys(r.algorithm for r in results))
     if len(algorithms) > 1:
         print(f"\n{'=' * 60}\nCOMPARISON\n{'=' * 60}")
-        print(f"{'algorithm':<16}{'solved':>8}{'optimal':>9}{'unsolvable':>12}{'mean moves':>12}{'total s':>10}"
+        print(f"{'algorithm':<16}{'solved':>8}{'optimal':>9}{'mean moves':>12}{'total s':>10}"
               f"{'mean considered':>17}{'mean visited':>14}")
         for algorithm in algorithms:
             rs = [r for r in results if r.algorithm == algorithm]
             solved = [r for r in rs if r.valid]
             mean = sum(r.moves for r in solved) / len(solved) if solved else 0
             print(f"{algorithm:<16}{len(solved):>8}{sum(r.optimal for r in rs):>9}"
-                  f"{sum(r.confirmed_unsolvable for r in rs):>12}{mean:>12.1f}{sum(r.seconds for r in rs):>10.2f}"
+                  f"{mean:>12.1f}{sum(r.seconds for r in rs):>10.2f}"
                   f"{sum(r.considered for r in rs) / len(rs):>17.1f}"
                   f"{sum(r.visited for r in rs) / len(rs):>14.1f}")
 
@@ -255,7 +240,7 @@ def report_mismatches(results: list[Result], path: Path, show: int) -> None:
     Save every result that isn't a valid optimal solution to `path`, and
     print the first `show` of them so they can be compared by eye.
     """
-    mismatches = sorted((r for r in results if not r.correct),
+    mismatches = sorted((r for r in results if not r.optimal),
                         key=lambda r: (r.algorithm, r.number))
     print(f"\n{'=' * 60}\nMISMATCHES\n{'=' * 60}")
     if not mismatches:
