@@ -300,6 +300,42 @@ class Graph:
         """True if some blocker cannot clear the target's row in one move."""
         return any(not self.can_clear_target_row(label) for label in self.blocking_vehicles())
 
+    def vehicles_in_way_of_clearing(self, label: str) -> Optional[int]:
+        """
+        For a vertical blocker: the fewest distinct vehicles that are sitting
+        in the cells it has to pass through to get out of the target's row,
+        taking the better of up or down. Each of those vehicles has to move at
+        least once before the blocker can get out that way.
+
+        Returns None if neither direction is possible (a wall or the board
+        edge is in the way both ways), and 0 if the blocker can already clear
+        the row in one slide.
+        """
+        vehicle = self.vehicles[label]
+        if vehicle.is_horizontal:
+            return None  # can never leave the target's row
+        target_row = self.target.row
+        top = vehicle.row
+        bottom = vehicle.row + vehicle.length - 1
+        if not (top <= target_row <= bottom):
+            return 0
+        down_steps = target_row - top + 1
+        up_steps = bottom - target_row + 1
+
+        best = None
+        for direction, steps in ((1, down_steps), (-1, up_steps)):
+            in_way = set()
+            possible = True
+            for (r, c) in self._swept_cells(vehicle, direction, steps):
+                if not self.in_bounds(r, c) or self.grid[r][c] == WALL:
+                    possible = False
+                    break
+                if self.grid[r][c] is not EMPTY:
+                    in_way.add(self.grid[r][c])
+            if possible and (best is None or len(in_way) < best):
+                best = len(in_way)
+        return best
+
     # ================================================================== #
     # Search support
     # ================================================================== #

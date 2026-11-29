@@ -9,6 +9,7 @@
 from collections import deque
 from typing import Optional
 
+from src.algorithms.stats import SearchStats
 from src.state_space.graph_implementation import Graph, Move
 
 # Maps a board's state_key to how we reached it: (parent_key, move),
@@ -16,11 +17,15 @@ from src.state_space.graph_implementation import Graph, Move
 Parents = dict[tuple, Optional[tuple[tuple, Move]]]
 
 
-def bfs(B: Graph) -> Optional[list[Move]]:
+def bfs(B: Graph, stats: Optional[SearchStats] = None) -> Optional[list[Move]]:
     """
     Return a shortest list of moves that solves board B, or None if there is
-    no solution. B is not modified.
+    no solution. B is not modified. If `stats` is given, it is filled in with
+    how many boards were considered and visited.
     """
+    if stats is None:
+        stats = SearchStats()
+    stats.considered += 1  # the start board
     # if B is already solved, return [].
     if B.is_solved():
         return []
@@ -42,9 +47,11 @@ def bfs(B: Graph) -> Optional[list[Move]]:
 
     while len(q) > 0:
         board = q.popleft()
+        stats.visited += 1
         board_key = board.state_key()
         for move in board.get_valid_moves():
             next_board = board.neighbor(move) #gets board with the move applied
+            stats.considered += 1
             next_key = next_board.state_key()
             if next_key in parents:
                 continue

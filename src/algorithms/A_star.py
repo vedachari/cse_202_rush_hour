@@ -8,12 +8,13 @@
 # which does not affect optimality.
 #
 # Run it through experiments.py from the repo root, e.g.:
-#     python experiments.py --algorithms a_star --puzzles 1-10
+#     python experiments.py --algorithms astar_stuck --puzzles 1-10
 
 import heapq
 from itertools import count
-from typing import Optional
+from typing import Callable, Optional
 
+from src.algorithms.stats import SearchStats
 from src.state_space.graph_implementation import Graph, Move
 from src.state_space.heuristic import heuristic, tie_breaker
 
@@ -22,11 +23,17 @@ from src.state_space.heuristic import heuristic, tie_breaker
 Parents = dict[tuple, Optional[tuple[tuple, Move]]]
 
 
-def a_star(B: Graph) -> Optional[list[Move]]:
+def a_star(B: Graph, stats: Optional[SearchStats] = None,
+           h: Callable[[Graph], int] = heuristic) -> Optional[list[Move]]:
     """
     Return a shortest list of moves that solves board B, or None if there is
-    no solution. B is not modified.
+    no solution. B is not modified. If `stats` is given, it is filled in with
+    how many boards were considered and visited. `h` is the heuristic to use
+    (see heuristic.py); it must be admissible for the answer to be optimal.
     """
+    if stats is None:
+        stats = SearchStats()
+    stats.considered += 1  # the start board
     start_key = B.state_key()
 
     # best_g[key]: fewest moves found so far to reach that board.
@@ -37,7 +44,7 @@ def a_star(B: Graph) -> Optional[list[Move]]:
     # The counter makes every entry unique, so heapq never has to compare
     # two Graph objects when f and tie_breaker are equal.
     counter = count()
-    heap = [(heuristic(B), tie_breaker(B), next(counter), 0, start_key, B)]
+    heap = [(h(B), tie_breaker(B), next(counter), 0, start_key, B)]
 
     while heap:
         _, _, _, g, key, board = heapq.heappop(heap)
@@ -46,6 +53,7 @@ def a_star(B: Graph) -> Optional[list[Move]]:
         # so this entry is out of date. Skip it.
         if g > best_g[key]:
             continue
+        stats.visited += 1
 
         # Goal test when a board is POPPED, not when it's generated: only
         # then is g guaranteed to be the fewest moves to reach it.
@@ -54,6 +62,7 @@ def a_star(B: Graph) -> Optional[list[Move]]:
 
         for move in board.get_valid_moves():
             next_board = board.neighbor(move)
+            stats.considered += 1
             next_key = next_board.state_key()
             next_g = g + 1
 
@@ -64,7 +73,7 @@ def a_star(B: Graph) -> Optional[list[Move]]:
 
             best_g[next_key] = next_g
             parents[next_key] = (key, move)
-            f = next_g + heuristic(next_board)
+            f = next_g + h(next_board)
             heapq.heappush(heap, (f, tie_breaker(next_board), next(counter),
                                   next_g, next_key, next_board))
 
