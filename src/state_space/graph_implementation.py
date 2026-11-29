@@ -201,17 +201,30 @@ class Graph:
         This costs O(number of vehicles * n) per board.
         """
         moves = []
-        for label, vehicle in self.vehicles.items():
-            for direction in (1, -1):
-                steps = 1
-                while True:
-                    # Only the newest swept cell needs checking: the earlier
-                    # ones were already confirmed empty in previous loops.
-                    (r, c) = self._swept_cells(vehicle, direction, steps)[-1]
-                    if not self.is_empty(r, c):
-                        break
-                    moves.append(Move(label, direction, steps))
-                    steps += 1
+        for label in self.vehicles:
+            moves.extend(self.vehicle_moves(label))
+        return moves
+
+    def vehicle_moves(self, label: str) -> list[Move]:
+        """
+        Every legal move for ONE vehicle.
+
+        For each direction, walk outward one cell at a time. Every empty cell
+        reached gives one more legal move (steps = 1, 2, ...). Stop at the
+        first cell that is off the board, a wall, or a vehicle. O(n).
+        """
+        vehicle = self.vehicles[label]
+        moves = []
+        for direction in (1, -1):
+            steps = 1
+            while True:
+                # Only the newest swept cell needs checking: the earlier
+                # ones were already confirmed empty in previous loops.
+                (r, c) = self._swept_cells(vehicle, direction, steps)[-1]
+                if not self.is_empty(r, c):
+                    break
+                moves.append(Move(label, direction, steps))
+                steps += 1
         return moves
 
     # ================================================================== #
@@ -245,6 +258,47 @@ class Graph:
     def count_blockers(self) -> int:
         """C(B): the number of distinct vehicles directly blocking the target."""
         return len(self.blocking_vehicles())
+
+    def blocker_moves(self) -> dict[str, int]:
+        """
+        For each vehicle blocking the target, how many legal moves it has
+        right now. A blocker with 0 moves is stuck: something else has to
+        move before it can clear the path.
+        """
+        return {label: len(self.vehicle_moves(label)) for label in self.blocking_vehicles()}
+
+    def count_blocker_moves(self) -> int:
+        """Total number of legal moves across all blocking vehicles."""
+        return sum(self.blocker_moves().values())
+
+    def count_stuck_blockers(self) -> int:
+        """Number of blocking vehicles that currently have no legal move."""
+        return sum(1 for count in self.blocker_moves().values() if count == 0)
+
+    def can_clear_target_row(self, label: str) -> bool:
+        """
+        True if vehicle `label` can leave the target's row in ONE move
+        (sliding up or down far enough that no cell is left in that row).
+
+        A horizontal vehicle in the target's row can never leave it, so this
+        returns False for one.
+        """
+        vehicle = self.vehicles[label]
+        if vehicle.is_horizontal:
+            return False
+        target_row = self.target.row
+        top = vehicle.row
+        bottom = vehicle.row + vehicle.length - 1
+        if not (top <= target_row <= bottom):
+            return True  # not in the target's row at all
+        down_steps = target_row - top + 1   # new top lands just below the row
+        up_steps = bottom - target_row + 1  # new bottom lands just above the row
+        return (self.is_valid_move(label, 1, down_steps) or
+                self.is_valid_move(label, -1, up_steps))
+
+    def any_blocker_stuck(self) -> bool:
+        """True if some blocker cannot clear the target's row in one move."""
+        return any(not self.can_clear_target_row(label) for label in self.blocking_vehicles())
 
     # ================================================================== #
     # Search support

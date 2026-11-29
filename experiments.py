@@ -14,8 +14,10 @@ Puzzles are numbered by their line in the database file, starting at 1.
 
 import argparse
 import time
+from pathlib import Path
 from typing import Callable, NamedTuple, Optional
 
+from src.algorithms.A_star import a_star
 from src.algorithms.BFS import bfs
 from src.state_space.graph_implementation import Graph, Move
 from src.state_space.parser import DATABASE_PATH, Puzzle, load_database
@@ -25,6 +27,7 @@ from src.state_space.validator import validate_solution
 # no solution). 
 SOLVERS: dict[str, Callable[[Graph], Optional[list[Move]]]] = {
     "bfs": bfs,
+    "a_star": a_star,
 }
 
 
@@ -37,6 +40,7 @@ class Result(NamedTuple):
     valid: bool           # did the solution pass validate_solution?
     reason: str           # validator message (useful when valid is False)
     seconds: float        # time the solver took
+    solution: Optional[list[Move]] = None  # the moves the solver returned
 
     @property
     def optimal(self) -> bool:
@@ -86,7 +90,7 @@ def run_one(algorithm: str, number: int, puzzle: Puzzle) -> Result:
     if moves is None:
         return Result(algorithm, number, puzzle, None, False, "no solution found", seconds)
     valid, reason = validate_solution(puzzle.graph, moves)
-    return Result(algorithm, number, puzzle, len(moves), valid, reason, seconds)
+    return Result(algorithm, number, puzzle, len(moves), valid, reason, seconds, moves)
 
 
 def run_all(algorithms: list[str], selected: list[tuple[int, Puzzle]],
@@ -183,6 +187,50 @@ def print_summary(results: list[Result], top: int) -> None:
 
 
 # ---------------------------------------------------------------------- #
+# Mismatches (results that aren't a valid optimal solution)
+# ---------------------------------------------------------------------- #
+def format_moves(moves: Optional[list[Move]]) -> str:
+    """Write moves compactly, e.g. "B+2 A-1" (label, direction, steps)."""
+    if moves is None:
+        return "(none)"
+    if not moves:
+        return "(already solved)"
+    return " ".join(f"{m.label}{'+' if m.direction == 1 else '-'}{m.steps}" for m in moves)
+
+
+def describe_mismatch(r: Result) -> str:
+    """A multi-line description of one mismatched result: board, counts, moves."""
+    found = "no solution" if r.moves is None else f"{r.moves} moves"
+    lines = [f"[{r.algorithm}] puzzle #{r.number}: found {found}, "
+             f"expected {r.puzzle.optimal_moves}"]
+    if not r.valid:
+        lines.append(f"  validator: {r.reason.splitlines()[0]}")
+    lines.append(f"  board string: {r.puzzle.board}")
+    lines.extend(f"    {line}" for line in str(r.puzzle.graph).splitlines())
+    lines.append(f"  solution: {format_moves(r.solution)}")
+    return "\n".join(lines)
+
+
+def report_mismatches(results: list[Result], path: Path, show: int) -> None:
+    """
+    Save every result that isn't a valid optimal solution to `path`, and
+    print the first `show` of them so they can be compared by eye.
+    """
+    mismatches = sorted((r for r in results if not r.optimal),
+                        key=lambda r: (r.algorithm, r.number))
+    print(f"\n{'=' * 60}\nMISMATCHES\n{'=' * 60}")
+    if not mismatches:
+        print("Every solution matched the database's optimal move count.")
+        return
+
+    path.write_text("\n\n".join(describe_mismatch(r) for r in mismatches) + "\n")
+    print(f"{len(mismatches)} mismatch(es) saved to {path}")
+    for r in mismatches[:show]:
+        print()
+        print(describe_mismatch(r))
+
+
+# ---------------------------------------------------------------------- #
 # Command line
 # ---------------------------------------------------------------------- #
 def main() -> None:
@@ -198,6 +246,11 @@ def main() -> None:
                         help="path to the database file (default: rush1000.txt)")
     parser.add_argument("--quiet", action="store_true",
                         help="only print the summary, not a line per puzzle")
+    parser.add_argument("--mismatch-file", default="mismatches.txt",
+                        help="where to save boards that don't match the optimal "
+                             "move count (default: mismatches.txt)")
+    parser.add_argument("--show", type=int, default=2,
+                        help="how many mismatched boards to print (default: 2)")
     args = parser.parse_args()
 
     puzzles = load_database(args.database)
@@ -209,6 +262,7 @@ def main() -> None:
 
     results = run_all(args.algorithms, selected, verbose=not args.quiet)
     print_summary(results, args.top)
+    report_mismatches(results, Path(args.mismatch_file), args.show)
 
 
 if __name__ == "__main__":
