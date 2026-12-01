@@ -1,0 +1,169 @@
+\documentclass{article}
+\usepackage{graphicx, url, amsmath, amssymb}
+
+\title{CSE202 Project Algorithms}
+\author{Veda Chari, Yung-Hsin Liu, Riona Pampati, Sethya Pugal}
+\date{November 2026}
+
+\begin{document}
+
+% Algorithmic Solutions: Descriptions and analysis of algorithms you have
+% come up with to solve the problems in your formulation, or other re-
+% sults about the difficulty of these problems (e.g,, NP-completeness).
+% Your algorithms might be exact algorithms or approximation algo-
+% rithms, or heuristics if all else fails, but you should definitely give
+% time analyses and correctness proofs as applicable.
+% This part does not touch implementation of algorithms or experiments.
+
+
+\maketitle
+
+\section{Introduction}
+In this project, our aim is to algorithmically solve the Rush Hour sliding-block puzzle. The objective of Rush Hour is to move a designated target vehicle across a grid-based board and out through an exit. Vehicles can only slide along their orientation (horizontally or vertically), and they can't overlap with other vehicles or leave the board. The remaining vehicles must be moved out of the way to clear a path for the target vehicle to reach the exit. We are interested in finding a solution that minimizes the number of moves. The game can be played manually at \url{https://www.michaelfogleman.com/static/rush/}.
+
+\section{Problem Setup}
+\subsection{Input}
+Rush Hour is played on an $n \times n$ grid ($n = 6$ in the standard puzzle) with $m$ vehicles. Each vehicle is a car (2 cells) or a truck (3 cells), placed horizontally or vertically, and it can only slide along its orientation without overlapping another vehicle or leaving the board. Some boards also contain walls, which are fixed cells that no vehicle can enter.
+
+Each vehicle is a tuple $v_k = (p_k, \ell_k, o_k)$, where $p_k = (i_k, j_k)$ is its leftmost or topmost cell (rows and columns are 0-indexed), $\ell_k \in \{2, 3\}$ is its length, and $o_k \in \{H, V\}$ is its orientation. The walls are a fixed set of cells $W$. One vehicle $v_r$ is the target, a horizontal car whose exit is at the right edge of its row. Any other exit position is the same puzzle rotated or mirrored.
+
+Since lengths, orientations and walls never change, a board state is determined by the vehicle positions, $B = (p_1, \dots, p_m)$. The input puzzle is the initial state $B_0$.
+
+\subsection{Graph}
+We represent the board states as a graph $G = (V, E)$. Each vertex $B \in V$ is a valid board state that is reachable from the initial board state $B_0$ through some sequence of moves. An edge $(B_i, B_j) \in E$ connects two board states if $B_i$ can be transformed into $B_j$ by a single move. Since every move can be undone by sliding the same vehicle the same number of cells in the opposite direction, $G$ is undirected. Solving the puzzle then corresponds to finding a path in $G$ from $B_0$ to any solved state, and a solution with the minimum number of moves corresponds to a shortest such path.
+
+
+\section{Algorithms}
+The aim of the algorithm is to find the shortest path in $G$ between the initial board state $B_0$ and a solved board state, which we will call a goal state. A board state $B$ is solved if the target sits against the right edge, as that is where the exit is. A vehicle other than the target is a blocker if it is in between the target vehicle and the exit.
+
+\subsection{Breadth First Search}
+We use breadth-first search (BFS) to find the shortest path between $B_0$ and a goal state. Starting from $B_0$, BFS explores all states reachable in one move, then all states reachable in two moves, and so on. There are many possible solved states, since being solved only depends on the position of the target, not the position of other vehicles, so BFS tests every newly discovered state and stops at the first one that is solved.
+
+The algorithm is as follows:
+\begin{enumerate}
+\item If $B_0$ is solved, return the empty sequence.
+\item Put $B_0$ in a queue $Q$ and set $\mathrm{parent}(B_0) = \mathrm{null}$. The parent map also serves as the visited set.
+\item While $Q$ is not empty, remove the state $B$ at the front of $Q$. For every legal move from $B$ to a state $B'$ that has not been visited, set $\mathrm{parent}(B') = (B, \text{move})$.
+\begin{enumerate}
+    \item If $B'$ is solved, follow the parent pointers back to $B_0$ and return the moves in order.
+    \item Otherwise add $B'$ to the back of $Q$.
+\end{enumerate}
+\item If $Q$ becomes empty, report that the puzzle is unsolvable.
+\end{enumerate}
+
+\subsubsection{Proof of Correctness}
+We prove the correctness of BFS by reducing Rush Hour to the shortest path problem on $G$. We show that the shortest solution is the shortest path from $B_0$ to a solved state, and that BFS finds the shortest solution if one exists.
+
+\textbf{Lemma 1:} If $B_0$ is not solved, the shortest valid solution is the shortest path in $G$ from $B_0$ to a solved state.
+
+\textit{Proof.} Each edge of $G$ is exactly one legal move, so paths from $B_0$ and sequences of legal moves correspond one-to-one. Every valid solution ends in a solved state, so it is a path in the graph $G$. Conversely, take a shortest path to a solved state. If its last move did not move the target, the state before it would already be solved, and the path would not be shortest. So the last move slides the target right to the edge, which is exactly what the output requires. 
+
+\textbf{Lemma 2:} BFS returns a shortest valid solution if one exists, and reports that the puzzle is unsolvable otherwise.
+
+\textit{Proof.} BFS discovers states in order of their distance from $B_0$. It removes all states at distance $d$ from the queue before any state at distance $d+1$, and a state is first discovered from a neighbor one step closer to $B_0$. So the parent pointers of every state give a shortest path to it, and the first solved state BFS discovers is a closest one. By Lemma 1, this path is a shortest valid solution. If no solved state is reachable, BFS visits every state of the finite set $V$ and then reports that the puzzle is unsolvable.
+
+\subsubsection{Time Analysis}
+We will effectively be building the graph as we traverse it, so the time to build the graph is included in the time to run BFS. 
+
+\textbf{Size of the state space.} Each vehicle has at most $n - \ell_k + 1 \le n - 1$ positions along its row or column, so $|V| \le (n-1)^m$. Each vehicle can slide to at most $n - 2$ other positions due to the constraints of the board, so every state has at most $\Delta = m(n-2) = O(mn)$ neighbors.
+
+\textbf{Time to generate the next moves.} Each board keeps an $n \times n$ occupancy grid, so checking whether a cell is free takes $O(1)$ time. For each vehicle we step outward in both directions until we hit a vehicle, a wall or the edge, and every empty cell passed gives one legal move. This takes $O(n)$ per vehicle and $O(mn)$ per state.
+
+\textbf{Time to determine if a move is valid.} A move is valid if the at most $n-2$ cells the vehicle slides over are empty, which takes $O(n)$ time to check. During the scan above, each new cell is checked in $O(1)$.
+
+\textbf{Time for BFS.} The graph has $|V| \le (n-1)^m$ vertices, and since every vertex has degree at most $\Delta$, it has $|E| \le |V| \cdot \Delta = O(mn \cdot |V|)$ edges. BFS removes each state from the queue at most once and generates its next valid moves in $O(mn)$ time. It then looks at each edge leaving that state once. BFS therefore does $O(|V| + |E|)$ steps, so the total running time is
+\[
+O\big(|V| + |E|\big) = O\big(|V| + mn \cdot |V|\big) = O\big(mn \cdot |V|\big) \le O\big(mn \cdot (n-1)^m\big).
+\]
+
+\subsection{A* with Heuristics}
+A* is a shortest path algorithm that uses a heuristic to guide the search. We run it on the same graph $G$ to find the shortest path without visiting as many states as BFS. For each state $B$, A* keeps $g(B)$, the length of the best known path from $B_0$ to the current state $B$, and a heuristic estimate $h(B)$ of the number of moves still needed to solve the puzzle. It always expands the state with the smallest $f(B) = g(B) + h(B)$ next. Let $h^*(B)$ be the true minimum number of moves from $B$ to a solved state. A heuristic is admissible if $h(B) \le h^*(B)$ for every $B$. A heuristic is consistent if $h(B) \le 1 + h(B')$ whenever $B'$ is one move away from $B$. Since neighboring states differ by exactly one move and $h$ estimates the number of moves left, a single move should not change that estimate by more than $1$.
+
+The algorithm is as follows:
+\begin{enumerate}
+\item Set $g(B_0) = 0$ and insert $B_0$ into a priority queue $O$ with key $f(B_0)$.
+\item While $O$ is not empty, remove the entry with the smallest $f$. 
+
+\begin{enumerate}
+    \item If a shorter path to its state $B$ was found after it was inserted, skip it. 
+    \item If $B$ is solved, follow the parent pointers back to $B_0$ and return the moves.
+    \item Otherwise, for each legal move from $B$ to $B'$
+    \begin{enumerate}
+        \item if $B'$ is new or $g(B) + 1 < g(B')$, set $g(B') = g(B) + 1$, record $B$ as its parent, and insert $B'$ with key $g(B') + h(B')$.
+    \end{enumerate}
+\end{enumerate}
+\item If $O$ becomes empty, report that the puzzle is unsolvable.
+\end{enumerate}
+
+\subsubsection{Heuristics}
+We now formulate the 3 heuristics and prove that each one is admissible and consistent. Each heuristic is a lower bound on the amount of moves needed to reach a goal state. All three are $0$ on solved states. On unsolved states they start from $1$, for the target's own final move, and add a lower bound on the moves of other vehicles.
+
+Let $C(B)$ be the set of blockers between the target and the exit. In a solvable puzzle, blockers are always vertical, as a horizontal blocker has no way of getting out of the target's row. 
+
+\textbf{Heuristic 1:} Number of blockers (\texttt{h\_blockers})
+
+Blockers are the vehicles that block the target vehicle from reaching the exit. All of these vehicles must be moved out of the way, and then the target needs one more move. Let
+\[
+h_1(B) = 1 + |C(B)|
+\]
+
+\textit{Admissibility.} If $B$ is not solved, the target must drive through every cell between it and the exit, so every blocker has to move at least once, and the target has to move at least once. Since each move moves only one vehicle, these are at least $1 + |C(B)|$ different moves.
+
+\textit{Consistency.} Moving the target does not change the blockers, and moving any other vehicle can only add or remove that one vehicle as a blocker. So one move changes $h_1$ by at most $1$.
+
+\textbf{Time Complexity}
+To calculate the number of blockers, we check the fewer than $n$ cells to the right of the target in the occupancy grid and count the distinct vehicles there. Therefore, the time complexity is $O(n)$.
+
+\textbf{Heuristic 2:} Number of blockers + 1 if at least one blocker is stuck  (\texttt{h\_stuck})
+
+A blocker is stuck if it can't leave the target's row in a single slide in either direction. Before a stuck blocker can leave the row, some other vehicle has to move out of its way. Let
+\[
+h_2(B) = 1 + |C(B)| + \begin{cases} 1 & \text{if some blocker is stuck} \\ 0 & \text{otherwise} \end{cases}
+\]
+We add $1$ once, and not once per stuck blocker, because a single move can possibly free several blockers at once.
+
+\textit{Admissibility.} Suppose blocker $b$ is stuck. Some vehicle $u$ in $b$'s column, outside the target's row, must move before $b$ can leave. Vehicle $u$ is neither a blocker nor the target, so its move is not counted in $h_1$, and $h^*(B) \ge 1 + |C(B)| + 1$.
+
+\textit{Consistency.} If the next move changes the number of blockers, it is not the blocker that is stuck and therefore the $+1$ stays consistent but $|C(B)|$ decreases by $1$. If the next move moves the vehicle blocking a stuck blocker, then the blocker is no longer stuck and the $+1$ is removed. Therefore, $h_2$ changes by at most $1$.
+
+\textbf{Time Complexity}
+Checking whether a blocker is stuck only requires checking both sides of the blocker. There are fewer than $n$ blockers, so $h_2$ takes $O(2n) = O(n)$ time.
+
+\textbf{Heuristic 3:} Number of blockers + max number of vehicles in the way of a blocker (\texttt{h\_chain})
+
+For each blocker $b$ we count the vehicles in its way in its easier direction, $c_b$, and add the largest such count to the number of blockers. Let
+\[
+h_3(B) = 1 + |C(B)| + \max_{b \in C(B)} c_b
+\]
+where the maximum is $0$ if there are no blockers. We use the easier direction because $b$ only has to leave one way, so the vehicles on the other side may never move. We take the maximum over blockers, not the sum, because different blockers can be blocked by the same vehicles.
+
+\textit{Admissibility.} Take the blocker $b$ with the largest $c_b$. Whichever way $b$ leaves the target's row, it has to slide through cells holding at least $c_b$ distinct vehicles, and each of them has to move first. These vehicles are in $b$'s column outside the target's row, so they are neither blockers nor the target. Together with the moves counted in $h_1$, $h^*(B) \ge 1 + |C(B)| + c_b = h_3(B)$.
+
+\textit{Consistency.} This follows the same logic as $h_2$. The next move can either move a blocker, a blocker to a stuck blocker, or another car. Therefore, $h_3$ can change by at most $1$.
+
+\textbf{Time Complexity}
+A blocker slides through at most $3$ cells in each direction, so $c_b$ takes $O(1)$ time per blocker, and $h_3$ takes $O(n)$ time.
+
+\textbf{Comparing the heuristics.} A stuck blocker has $c_b \ge 1$, so
+\[
+h_1(B) \le h_2(B) \le h_3(B) \le h^*(B)
+\]
+for every state $B$. We expect $h_3$ to expand the fewest states, then $h_2$, then $h_1$, then BFS.
+
+\subsubsection{Proof Of Correctness}
+We prove the correctness of A* by again reducing Rush Hour to the shortest path problem on $G$. Following Lemma 1 from the BFS proof, it is enough to show that A* returns a shortest path from $B_0$ to a solved state when its heuristic is admissible. 
+
+\textbf{Lemma 3:} With an admissible heuristic, A* returns a shortest valid solution if one exists, and reports that the puzzle is unsolvable otherwise.
+
+\textit{Proof.} Let $C^*$ be the length of a shortest valid solution. Since the heuristic is admissible, it is a lower bound on the remaining cost, so $f(B) = g(B) + h(B)$ never overestimates the length of the best solution through $B$. A* always expands the state with the lowest $f$ first. Until A* finishes, some state $X$ on a shortest solution path is in the queue with its correct distance $g(X)$, so $f(X) \le g(X) + h^*(X) = C^*$. Now suppose A* stopped at a solved state $B$ with $g(B) > C^*$. Since $h(B) = 0$, we get $f(B) = g(B) > C^* \ge f(X)$, so A* would have removed $X$ before $B$. Repeating this along the shortest path, A* reaches an optimal solved state before any worse one, so the path it returns has length $C^*$. By Lemma 1, this is a shortest valid solution.
+
+If no solved state is reachable, A* keeps expanding states until the queue is empty. There are finitely many states, and a state is only inserted again when a strictly shorter path to it is found, so this happens after finitely many steps. At that point A* has gone through every reachable state without finding a solved one, so there is no valid solution, and A* correctly reports that the puzzle is unsolvable.
+
+\subsubsection{Time Complexity}
+All three heuristics are consistent, so each state is expanded at most once, and each edge leads to at most one insertion into the priority queue, so A* does $O(|V| + |E|)$ steps like BFS. It uses a priority queue which costs $O(\log |V|)$ per insertion or removal, so the total running time is
+\[
+O\big((|V| + |E|) \log |V|\big) = O\big(mn \cdot |V| \log |V|\big) \le O\big(mn \cdot (n-1)^m \log |V|\big).
+\]
+In the worst case this is more than BFS, because of the priority queue. However, A* only expands states with $f(B) \le h^*(B_0)$, and a stronger heuristic means fewer such states.
+
+\end{document}
